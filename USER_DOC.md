@@ -1,0 +1,81 @@
+# User Documentation
+
+## Services overview
+
+This stack provides a WordPress website accessible via HTTPS on port 443. It is composed of three services:
+
+| Service | Role |
+|---------|------|
+| **NGINX** | Serves the website over HTTPS (TLSv1.2/TLSv1.3) |
+| **WordPress** | Runs the CMS with php-fpm |
+| **MariaDB** | Stores the WordPress database |
+
+## Starting and stopping
+
+Start all services:
+
+```bash
+make
+```
+
+Stop all services (data is preserved):
+
+```bash
+make down
+```
+
+Stop and delete all data:
+
+```bash
+make clean
+```
+
+## Accessing the website
+
+Open your browser and go to:
+
+```
+https://nbilyj.42.fr
+```
+
+The browser will show a certificate warning because the SSL certificate is self-signed. Accept the warning to proceed.
+
+## Administration panel
+
+Access the WordPress admin panel at:
+
+```
+https://nbilyj.42.fr/wp-admin
+```
+
+Log in with the administrator credentials defined in `secrets/credentials.txt`.
+
+## Credentials
+
+Passwords are stored in the `secrets/` directory at the project root:
+
+| File | Content |
+|------|---------|
+| `secrets/credentials.txt` | WordPress admin and user passwords |
+| `secrets/db_password.txt` | MariaDB user password |
+| `secrets/db_root_password.txt` | MariaDB root password |
+
+These files are not tracked by git. Keep them safe and do not share them.
+
+## Checking service status
+
+List running containers:
+
+```bash
+docker compose -f srcs/docker-compose.yml ps
+```
+
+View logs for a specific service:
+
+```bash
+docker compose -f srcs/docker-compose.yml logs nginx
+docker compose -f srcs/docker-compose.yml logs wordpress
+docker compose -f srcs/docker-compose.yml logs mariadb
+```
+
+Check that all three containers show `Up` status and are healthy.

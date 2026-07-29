@@ -1,10 +1,16 @@
 #!/bin/bash
 
 DB_PASSWORD=$(cat /run/secrets/db_password)
-WP_ADMIN_PASSWORD=$(grep WP_ADMIN_PASSWORD /run/secrets/credentials | cut -d'=' -f2)
-WP_USER_PASSWORD=$(grep WP_USER_PASSWORD /run/secrets/credentials | cut -d'=' -f2)
+WP_ADMIN_PASSWORD=$(grep WP_ADMIN_PASSWORD /run/secrets/credentials | cut -d'=' -f2-)
+WP_USER_PASSWORD=$(grep WP_USER_PASSWORD /run/secrets/credentials | cut -d'=' -f2-)
 
+count=0
 until mysqladmin ping -h mariadb -u "${MYSQL_USER}" -p"${DB_PASSWORD}" --silent 2>/dev/null; do
+	count=$((count + 1))
+	if [ $count -ge 60 ]; then
+		echo "Error: MariaDB not ready after 60 seconds" >&2
+		exit 1
+	fi
 	sleep 1
 done
 

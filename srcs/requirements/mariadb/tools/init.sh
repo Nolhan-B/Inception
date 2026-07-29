@@ -9,7 +9,13 @@ if [ ! -d "/var/lib/mysql/mysql" ]; then
 	mysqld --user=mysql &
 	pid=$!
 
+	count=0
 	until mysqladmin ping --silent 2>/dev/null; do
+		count=$((count + 1))
+		if [ $count -ge 30 ]; then
+			echo "Error: MariaDB failed to start" >&2
+			exit 1
+		fi
 		sleep 1
 	done
 

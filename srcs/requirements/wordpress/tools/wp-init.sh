@@ -20,6 +20,12 @@ until mariadb-admin ping -h mariadb -u "${SQL_USER}" -p"${SQL_PASSWORD}" --silen
 done
 echo "MariaDB ready !"
 
+echo "Waiting Redis..."
+until redis-cli -h redis ping 2>/dev/null | grep -q PONG; do
+    sleep 1
+done
+echo "Redis ready!"
+
 # deplace dans le dossier où doit être installe wordPress
 mkdir -p /var/www/html
 cd /var/www/html
@@ -57,6 +63,12 @@ if [ ! -f "wp-config.php" ]; then
         --role=author \
         --allow-root
     
+
+    wp plugin install redis-cache --activate --allow-root
+    wp config set WP_REDIS_HOST redis --allow-root
+    wp config set WP_REDIS_PORT 6379 --raw --allow-root
+    wp redis enable --allow-root
+
     # donner la propriété de tous les fichiers à l'utilisateur web
     chown -R www-data:www-data /var/www/html
 fi

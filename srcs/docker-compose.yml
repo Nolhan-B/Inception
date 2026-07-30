@@ -1,5 +1,4 @@
 version: '3.8'
-
 services:
   mariadb:
     container_name: mariadb
@@ -15,13 +14,11 @@ services:
     secrets:
       - db_password
       - db_root_password
-
     environment:
       SQL_DATABASE: ${SQL_DATABASE}
       SQL_USER: ${SQL_USER}
       MYSQL_PASSWORD_FILE: /run/secrets/db_password
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
-
   wordpress:
     container_name: wordpress
     build:
@@ -54,7 +51,6 @@ services:
       WP_USER: ${WP_USER}
       WP_USER_PASSWORD_FILE: /run/secrets/wp_user_password
       WP_USER_EMAIL: ${WP_USER_EMAIL}
-
   nginx:
     container_name: nginx
     build:
@@ -70,13 +66,32 @@ services:
       - inception_network
     volumes:
       - wp_data:/var/www/html
-
-
+  adminer:
+    container_name: adminer
+    build:
+      context: ./requirements/adminer
+      dockerfile: Dockerfile
+    image: adminer
+    restart: always
+    depends_on:
+      - mariadb
+    ports:
+      - "7000:7000"
+    networks:
+      - inception_network
+  redis:
+    container_name: redis
+    build:
+      context: ./requirements/redis
+      dockerfile: Dockerfile
+    image: redis
+    restart: always
+    networks:
+      - inception_network
 networks:
   inception_network:
     name: inception_network
     driver: bridge
-
 volumes:
   wp_data:
     name: wp_data
@@ -85,7 +100,6 @@ volumes:
       type: 'none'
       o: 'bind'
       device: '/home/nbilyj/data/wordpress'
-
   db_data:
     name: db_data
     driver: local
@@ -93,7 +107,6 @@ volumes:
       type: 'none'
       o: 'bind'
       device: '/home/nbilyj/data/mariadb'
-
 secrets:
   db_password:
     file: ../secrets/db_password.txt

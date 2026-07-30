@@ -8,7 +8,7 @@ Inception is a system administration project that sets up a small infrastructure
 - **WordPress + php-fpm** — the CMS, configured with two users
 - **MariaDB** — the database backend
 
-All containers are built from custom Dockerfiles based on Debian Bookworm. No ready-made images are used.
+All containers are built from custom Dockerfiles based on Debian bullseye. No ready-made images are used.
 
 ### Design choices
 

@@ -1,32 +1,29 @@
-FROM debian:bookworm
+FROM debian:bullseye
 
-# Installer PHP-FPM, l'extension PHP pour MySQL, et wget/curl pour télécharger WordPress
 RUN apt-get update -y && \
-    apt-get upgrade -y && \
+    apt-get install -y curl wget lsb-release gnupg2 ca-certificates && \
+    curl -sSLo /tmp/debsuryorg-archive-keyring.gpg https://packages.sury.org/php/apt.gpg && \
+    install -o root -g root -m 644 /tmp/debsuryorg-archive-keyring.gpg /usr/share/keyrings/ && \
+    echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ bullseye main" > /etc/apt/sources.list.d/php.list && \
+    apt-get update -y && \
     apt-get install -y \
     php8.2-fpm \
     php8.2-mysql \
-    wget \
-    curl \
-    mariadb-client
+    php8.2-redis \
+    mariadb-client \
+    redis-tools && \
+    rm -rf /var/lib/apt/lists/*
 
-# Créer le dossier pour que PHP-FPM puisse mettre son fichier de lock/pid
 RUN mkdir -p /run/php
 
-# Télécharger l'outil WP-CLI
 RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
     chmod +x wp-cli.phar && \
     mv wp-cli.phar /usr/local/bin/wp
 
-# Copier notre configuration personnalisée de PHP-FPM
 COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf
-
-# Copier le script d'initialisation
 COPY tools/wp-init.sh /usr/local/bin/wp-init.sh
 RUN chmod +x /usr/local/bin/wp-init.sh
 
-# Le port d'écoute officiel pour PHP-FPM
 EXPOSE 9000
 
-# On lance le script au démarrage
 ENTRYPOINT ["/usr/local/bin/wp-init.sh"]

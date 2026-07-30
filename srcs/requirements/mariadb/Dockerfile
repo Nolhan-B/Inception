@@ -1,4 +1,4 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
 RUN apt-get update -y && \
 	apt-get upgrade -y && \
@@ -13,5 +13,5 @@ RUN chmod +x /usr/local/bin/mdb-init.sh
 # port d'ecoute
 EXPOSE 3306
 # script qui se lance au lancement
-ENTRYPOINT ["/usr/local/bin/init.sh"]
+ENTRYPOINT ["/usr/local/bin/mdb-init.sh"]
  

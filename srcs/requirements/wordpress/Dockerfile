@@ -1,5 +1,6 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
+# Installer PHP-FPM, l'extension PHP pour MySQL, et wget/curl pour télécharger WordPress
 RUN apt-get update -y && \
     apt-get upgrade -y && \
     apt-get install -y \
@@ -9,21 +10,23 @@ RUN apt-get update -y && \
     curl \
     mariadb-client
 
-# PHP-FPM a besoin de ce dossier pour son socket/pid
+# Créer le dossier pour que PHP-FPM puisse mettre son fichier de lock/pid
 RUN mkdir -p /run/php
 
-# WP-CLI permet de gérer WordPress en ligne de commande
+# Télécharger l'outil WP-CLI
 RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
     chmod +x wp-cli.phar && \
     mv wp-cli.phar /usr/local/bin/wp
 
-# Configuration du pool PHP-FPM (écoute sur 0.0.0.0:9000)
+# Copier notre configuration personnalisée de PHP-FPM
 COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf
 
-# Script de démarrage : attend MariaDB, installe WP, lance php-fpm
+# Copier le script d'initialisation
 COPY tools/wp-init.sh /usr/local/bin/wp-init.sh
 RUN chmod +x /usr/local/bin/wp-init.sh
 
+# Le port d'écoute officiel pour PHP-FPM
 EXPOSE 9000
 
-ENTRYPOINT ["/usr/local/bin/init.sh"]
+# On lance le script au démarrage
+ENTRYPOINT ["/usr/local/bin/wp-init.sh"]

@@ -1,4 +1,4 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
 # Installer Nginx et OpenSSL pour les certificats SSL
 RUN apt-get update -y && \
@@ -16,7 +16,7 @@ RUN mkdir -p /etc/nginx/ssl
 RUN openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
     -out /etc/nginx/ssl/inception.crt \
     -keyout /etc/nginx/ssl/inception.key \
-    -subj "/C=FR/ST=IDF/L=Paris/O=42/OU=42Paris/CN=nbarbosa.42.fr"
+    -subj "/C=FR/ST=IDF/L=Paris/O=42/OU=42Paris/CN=nbilyj.42.fr"
 
 # Copier notre fichier de configuration Nginx
 COPY conf/nginx.conf /etc/nginx/nginx.conf

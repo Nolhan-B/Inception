@@ -1,47 +1,50 @@
 #!/bin/bash
 
-DB_PASSWORD=$(cat /run/secrets/db_password)
-WP_ADMIN_PASSWORD=$(grep WP_ADMIN_PASSWORD /run/secrets/credentials | cut -d'=' -f2-)
-WP_USER_PASSWORD=$(grep WP_USER_PASSWORD /run/secrets/credentials | cut -d'=' -f2-)
+if [ -f /run/secrets/db_password ]; then
+    SQL_PASSWORD=$(cat /run/secrets/db_password)
+fi
+if [ -f /run/secrets/wp_admin_password ]; then
+    WP_ADMIN_PASSWORD=$(cat /run/secrets/wp_admin_password)
+fi
+if [ -f /run/secrets/wp_user_password ]; then
+    WP_USER_PASSWORD=$(cat /run/secrets/wp_user_password)
+fi
 
-count=0
-until mysqladmin ping -h mariadb -u "${MYSQL_USER}" -p"${DB_PASSWORD}" --silent 2>/dev/null; do
-	count=$((count + 1))
-	if [ $count -ge 60 ]; then
-		echo "Error: MariaDB not ready after 60 seconds" >&2
-		exit 1
-	fi
-	sleep 1
+echo "Waiting MariaDB..."
+until mariadb-admin ping -h mariadb -u "${SQL_USER}" -p"${SQL_PASSWORD}" --silent; do
+    sleep 1
 done
+echo "MariaDB ready!"
 
-if [ ! -f /var/www/html/wp-config.php ]; then
-	wp core download --path=/var/www/html --allow-root
+mkdir -p /var/www/html
+cd /var/www/html
 
-	wp config create \
-		--path=/var/www/html \
-		--dbname="${MYSQL_DATABASE}" \
-		--dbuser="${MYSQL_USER}" \
-		--dbpass="${DB_PASSWORD}" \
-		--dbhost=mariadb \
-		--allow-root
+if [ ! -f "wp-config.php" ]; then
+    wp core download --allow-root
 
-	wp core install \
-		--path=/var/www/html \
-		--url="https://${DOMAIN_NAME}" \
-		--title="${WP_TITLE}" \
-		--admin_user="${WP_ADMIN_USER}" \
-		--admin_password="${WP_ADMIN_PASSWORD}" \
-		--admin_email="${WP_ADMIN_EMAIL}" \
-		--skip-email \
-		--allow-root
+    wp config create \
+        --dbname="${SQL_DATABASE}" \
+        --dbuser="${SQL_USER}" \
+        --dbpass="${SQL_PASSWORD}" \
+        --dbhost="mariadb:3306" \
+        --allow-root
 
-	wp user create "${WP_USER}" "${WP_USER_EMAIL}" \
-		--user_pass="${WP_USER_PASSWORD}" \
-		--role=author \
-		--path=/var/www/html \
-		--allow-root
+    wp core install \
+        --url="https://${WP_URL}" \
+        --title="${WP_TITLE}" \
+        --admin_user="${WP_ADMIN_USER}" \
+        --admin_password="${WP_ADMIN_PASSWORD}" \
+        --admin_email="${WP_ADMIN_EMAIL}" \
+        --allow-root
 
-	chown -R www-data:www-data /var/www/html
+    wp user create \
+        "${WP_USER}" \
+        "${WP_USER_EMAIL}" \
+        --user_pass="${WP_USER_PASSWORD}" \
+        --role=author \
+        --allow-root
+
+    chown -R www-data:www-data /var/www/html
 fi
 
 exec php-fpm8.2 -F

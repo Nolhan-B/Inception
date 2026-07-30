@@ -1,16 +1,17 @@
-FROM debian:bookworm
+FROM debian:bullseye
 
-RUN apt-get update && apt-get install -y \
-	mariadb-server \
-	&& rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && \
+	apt-get upgrade -y && \
+	apt-get install -y mariadb-server
 
-RUN mkdir -p /run/mysqld \
-	&& chown mysql:mysql /run/mysqld
+# COPY <chemin_sur_ton_Mac> <chemin_dans_le_conteneur>
+COPY conf/50-server.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 
-COPY conf/60-custom.cnf /etc/mysql/mariadb.conf.d/60-custom.cnf
-COPY tools/init.sh /usr/local/bin/init.sh
-RUN chmod +x /usr/local/bin/init.sh
-
+COPY tools/mdb-init.sh /usr/local/bin/mdb-init.sh
+# Donne le droit d'exec
+RUN chmod +x /usr/local/bin/mdb-init.sh
+# port d'ecoute
 EXPOSE 3306
-
-ENTRYPOINT ["init.sh"]
+# script qui se lance au lancement
+ENTRYPOINT ["/usr/local/bin/init.sh"]
+ 

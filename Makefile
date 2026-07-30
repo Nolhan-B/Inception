@@ -13,7 +13,7 @@ clean:
 
 fclean: clean
 	docker system prune -af
-	@rm -rf /home/nbilyj/data
+	sudo rm -rf /home/nbilyj/data
 
 re: fclean all
 

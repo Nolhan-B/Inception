@@ -1,34 +1,42 @@
 #!/bin/bash
 
-DB_PASSWORD=$(cat /run/secrets/db_password)
-DB_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
 
-if [ ! -d "/var/lib/mysql/mysql" ]; then
-	mariadb-install-db --user=mysql --datadir=/var/lib/mysql
+# le contenu des fichiers secrets injectés par Docker dans /run/secrets/
 
-	mysqld --user=mysql &
-	pid=$!
-
-	count=0
-	until mysqladmin ping --silent 2>/dev/null; do
-		count=$((count + 1))
-		if [ $count -ge 30 ]; then
-			echo "Error: MariaDB failed to start" >&2
-			exit 1
-		fi
-		sleep 1
-	done
-
-	mysql <<-EOF
-		CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
-		CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
-		GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_USER}'@'%';
-		ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
-		FLUSH PRIVILEGES;
-	EOF
-
-	mysqladmin -u root -p"${DB_ROOT_PASSWORD}" shutdown
-	wait $pid
+if [ -f /run/secrets/db_password ]; then
+    SQL_PASSWORD=$(cat /run/secrets/db_password)
 fi
 
-exec mysqld --user=mysql
+if [ -f /run/secrets/db_root_password ]; then
+    SQL_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
+fi
+
+# les dossiers ont les bons droits Linux
+mkdir -p /run/mysqld
+chown -R mysql:mysql /run/mysqld
+chown -R mysql:mysql /var/lib/mysql
+
+# Si la base n'est pas initialisée, on crée les fichiers
+if [ ! -d "/var/lib/mysql/mysql" ]; then
+    mysql_install_db --user=mysql --datadir=/var/lib/mysql
+fi
+
+# base personnalisée existe pas, on la configure
+if [ ! -d "/var/lib/mysql/${SQL_DATABASE}" ]; then
+
+    # crée un fichier SQL temporaire
+    cat << EOF > /tmp/init.sql
+FLUSH PRIVILEGES;
+CREATE DATABASE IF NOT EXISTS \`${SQL_DATABASE}\`;
+CREATE USER IF NOT EXISTS \`${SQL_USER}\`@'%' IDENTIFIED BY '${SQL_PASSWORD}';
+GRANT ALL PRIVILEGES ON \`${SQL_DATABASE}\`.* TO \`${SQL_USER}\`@'%';
+ALTER USER 'root'@'localhost' IDENTIFIED BY '${SQL_ROOT_PASSWORD}';
+FLUSH PRIVILEGES;
+EOF
+
+    mariadbd --user=mysql --bootstrap < /tmp/init.sql
+    rm -f /tmp/init.sql
+fi
+
+# exec remplace le process PID 1
+exec mysqld_safe --datadir=/var/lib/mysql

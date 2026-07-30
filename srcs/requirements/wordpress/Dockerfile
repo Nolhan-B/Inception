@@ -1,31 +1,29 @@
-FROM debian:bookworm
+FROM debian:bullseye
 
-RUN apt-get update && apt-get install -y \
-	php8.2-fpm \
-	php8.2-mysql \
-	php8.2-curl \
-	php8.2-gd \
-	php8.2-mbstring \
-	php8.2-xml \
-	php8.2-zip \
-	curl \
-	mariadb-client \
-	&& rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && \
+    apt-get upgrade -y && \
+    apt-get install -y \
+    php8.2-fpm \
+    php8.2-mysql \
+    wget \
+    curl \
+    mariadb-client
 
-RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
-	&& chmod +x wp-cli.phar \
-	&& mv wp-cli.phar /usr/local/bin/wp
+# PHP-FPM a besoin de ce dossier pour son socket/pid
+RUN mkdir -p /run/php
 
-RUN sed -i 's|listen = /run/php/php8.2-fpm.sock|listen = 9000|' \
-		/etc/php/8.2/fpm/pool.d/www.conf \
-	&& sed -i 's|;clear_env = no|clear_env = no|' \
-		/etc/php/8.2/fpm/pool.d/www.conf
+# WP-CLI permet de gérer WordPress en ligne de commande
+RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
+    chmod +x wp-cli.phar && \
+    mv wp-cli.phar /usr/local/bin/wp
 
-RUN mkdir -p /run/php /var/www/html
+# Configuration du pool PHP-FPM (écoute sur 0.0.0.0:9000)
+COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf
 
-COPY tools/init.sh /usr/local/bin/init.sh
-RUN chmod +x /usr/local/bin/init.sh
+# Script de démarrage : attend MariaDB, installe WP, lance php-fpm
+COPY tools/wp-init.sh /usr/local/bin/wp-init.sh
+RUN chmod +x /usr/local/bin/wp-init.sh
 
 EXPOSE 9000
 
-ENTRYPOINT ["init.sh"]
+ENTRYPOINT ["/usr/local/bin/init.sh"]

@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   mariadb:
     container_name: mariadb
@@ -28,6 +27,7 @@ services:
     restart: always
     depends_on:
       - mariadb
+      - redis
     networks:
       - inception_network
     volumes:
@@ -88,6 +88,52 @@ services:
     restart: always
     networks:
       - inception_network
+  static-site:
+    container_name: static-site
+    build:
+      context: ./requirements/static-site
+      dockerfile: Dockerfile
+    image: static-site
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - inception_network
+  ftp:
+    container_name: ftp
+    build:
+      context: ./requirements/ftp
+      dockerfile: Dockerfile
+    image: ftp
+    restart: always
+    depends_on:
+      - wordpress
+    volumes:
+      - wp_data:/var/www/html
+    secrets:
+      - ftp_password
+    environment:
+      FTP_USER: ${FTP_USER}
+    ports:
+      - "21:21"
+      - "21100-21110:21100-21110"
+    networks:
+      - inception_network
+  monitoring:
+    container_name: monitoring
+    build:
+      context: ./requirements/monitoring
+      dockerfile: Dockerfile
+    image: monitoring
+    restart: always
+    depends_on:
+      - mariadb
+      - redis
+      - nginx
+    ports:
+      - "8888:8888"
+    networks:
+      - inception_network
 networks:
   inception_network:
     name: inception_network
@@ -116,3 +162,5 @@ secrets:
     file: ../secrets/wp_admin_password.txt
   wp_user_password:
     file: ../secrets/wp_user_password.txt
+  ftp_password:
+    file: ../secrets/ftp_password.txt

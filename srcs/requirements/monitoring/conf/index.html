@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inception Monitor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container { text-align: center; padding: 48px; }
+        h1 { font-size: 24px; margin-bottom: 8px; }
+        .sub { color: #8b949e; font-size: 14px; margin-bottom: 32px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 400px; }
+        .card {
+            padding: 20px;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .card-name { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        .status {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .up { color: #3fb950; }
+        .down { color: #f85149; }
+        .loading { color: #8b949e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inception Monitor</h1>
+        <p class="sub">Service health dashboard</p>
+        <div class="grid" id="grid"></div>
+    </div>
+    <script>
+        async function refresh() {
+            const grid = document.getElementById('grid');
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                grid.innerHTML = data.map(s =>
+                    '<div class="card">' +
+                    '<div class="card-name">' + s.name + '</div>' +
+                    '<div class="status ' + s.status + '">' + s.status + '</div>' +
+                    '</div>'
+                ).join('');
+            } catch (e) {
+                grid.innerHTML = '<div class="card"><div class="card-name">Error</div><div class="status down">Cannot fetch status</div></div>';
+            }
+        }
+        refresh();
+        setInterval(refresh, 5000);
+    </script>
+</body>
+</html>

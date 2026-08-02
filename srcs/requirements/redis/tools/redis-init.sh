@@ -1,2 +1,2 @@
 #!/bin/bash
-exec redis-server --bind 0.0.0.0 --maxmemory 256mb --maxmemory-policy allkeys-lru
+exec redis-server --bind 0.0.0.0 --protected-mode no --maxmemory 256mb --maxmemory-policy allkeys-lru

@@ -69,24 +69,43 @@ make
 ├── USER_DOC.md
 ├── DEV_DOC.md
 ├── secrets/
-│   ├── credentials.txt
 │   ├── db_password.txt
-│   └── db_root_password.txt
+│   ├── db_root_password.txt
+│   ├── wp_admin_password.txt
+│   └── wp_user_password.txt
 └── srcs/
     ├── .env
     ├── docker-compose.yml
     └── requirements/
         ├── mariadb/
         │   ├── Dockerfile
-        │   ├── conf/60-custom.cnf
-        │   └── tools/init.sh
+        │   ├── conf/50-server.cnf
+        │   └── tools/mdb-init.sh
         ├── nginx/
         │   ├── Dockerfile
-        │   ├── conf/default.conf
-        │   └── tools/init.sh
-        └── wordpress/
+        │   └── conf/nginx.conf
+        ├── wordpress/
+        │   ├── Dockerfile
+        │   ├── conf/www.conf
+        │   └── tools/wp-init.sh
+        ├── redis/
+        │   ├── Dockerfile
+        │   └── tools/redis-init.sh
+        ├── adminer/
+        │   ├── Dockerfile
+        │   └── tools/adminer-init.sh
+        ├── static-site/
+        │   ├── Dockerfile
+        │   ├── conf/index.html
+        │   └── tools/static-init.sh
+        ├── ftp/
+        │   ├── Dockerfile
+        │   ├── conf/vsftpd.conf
+        │   └── tools/ftp-init.sh
+        └── monitoring/
             ├── Dockerfile
-            └── tools/init.sh
+            ├── conf/index.html
+            └── tools/healthcheck.py
 ```
 
 ## Managing containers and volumes

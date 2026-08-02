@@ -1,4 +1,4 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
 # Installer Nginx et OpenSSL pour les certificats SSL
 RUN apt-get update -y && \

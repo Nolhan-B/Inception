@@ -1,13 +1,13 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
 RUN apt-get update -y && \
-    apt-get install -y php7.4-fpm php7.4-mysql wget nginx && \
+    apt-get install -y php php-mysql wget && \
     rm -rf /var/lib/apt/lists/*
 
-RUN wget -q https://github.com/vrana/adminer/releases/download/v4.8.1/adminer-4.8.1.php \
+RUN mkdir -p /var/www/html && \
+    wget -q https://github.com/vrana/adminer/releases/download/v4.8.1/adminer-4.8.1.php \
     -O /var/www/html/adminer.php
 
-COPY conf/nginx.conf /etc/nginx/sites-enabled/default
 COPY tools/adminer-init.sh /usr/local/bin/adminer-init.sh
 RUN chmod +x /usr/local/bin/adminer-init.sh
 

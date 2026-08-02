@@ -2,13 +2,15 @@
 
 ## Services overview
 
-This stack provides a WordPress website accessible via HTTPS on port 443. It is composed of three services:
+This stack provides a WordPress website accessible via HTTPS on port 443. It is composed of the following services:
 
 | Service | Role |
 |---------|------|
 | **NGINX** | Serves the website over HTTPS (TLSv1.2/TLSv1.3) |
 | **WordPress** | Runs the CMS with php-fpm |
 | **MariaDB** | Stores the WordPress database |
+| **Redis** | Object cache for WordPress (improves performance) |
+| **Adminer** | Web-based database management tool |
 
 ## Starting and stopping
 
@@ -78,4 +80,50 @@ docker compose -f srcs/docker-compose.yml logs wordpress
 docker compose -f srcs/docker-compose.yml logs mariadb
 ```
 
-Check that all three containers show `Up` status and are healthy.
+Check that all containers show `Up` status and are healthy.
+
+## Bonus services
+
+### Adminer
+
+Access the database management interface at:
+
+```
+http://<server-ip>:7000
+```
+
+Log in with the MariaDB credentials (server: `mariadb`, username and password from `secrets/db_password.txt`).
+
+### Redis cache
+
+Redis is configured automatically as the WordPress object cache. No action is needed. You can verify it is active from the WordPress admin panel under Settings > Redis.
+
+### Static site
+
+A simple portfolio page is available at:
+
+```
+http://<server-ip>:8080
+```
+
+### FTP server
+
+Connect to the WordPress files via FTP:
+
+```
+Host: <server-ip>
+Port: 21
+User: ftpuser
+Password: (see secrets/ftp_password.txt)
+Mode: Passive
+```
+
+### Monitoring
+
+A service health dashboard is available at:
+
+```
+http://<server-ip>:8888
+```
+
+It shows the real-time status of MariaDB, Redis, WordPress, and NGINX.

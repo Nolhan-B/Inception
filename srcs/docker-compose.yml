@@ -96,7 +96,7 @@ services:
     image: static-site
     restart: always
     ports:
-      - "8080:8080"
+      - "8090:8090"
     networks:
       - inception_network
   ftp:

@@ -103,7 +103,7 @@ Redis is configured automatically as the WordPress object cache. No action is ne
 A simple portfolio page is available at:
 
 ```
-http://<server-ip>:8080
+http://<server-ip>:8090
 ```
 
 ### FTP server

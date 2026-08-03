@@ -10,6 +10,6 @@ COPY conf/index.html /var/www/static/index.html
 COPY tools/static-init.sh /usr/local/bin/static-init.sh
 RUN chmod +x /usr/local/bin/static-init.sh
 
-EXPOSE 8080
+EXPOSE 8090
 
 ENTRYPOINT ["/usr/local/bin/static-init.sh"]

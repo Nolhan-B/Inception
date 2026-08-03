@@ -38,7 +38,9 @@ Bind mounts map a host directory directly into the container, tightly coupling t
 2. Create the secrets files in `secrets/`:
    - `db_password.txt` — MariaDB user password
    - `db_root_password.txt` — MariaDB root password
-   - `credentials.txt` — WordPress admin and user passwords (format: `WP_ADMIN_PASSWORD=xxx` and `WP_USER_PASSWORD=xxx`)
+   - `wp_admin_password.txt` — WordPress admin password
+   - `wp_user_password.txt` — WordPress user password
+   - `ftp_password.txt` — FTP user password
 3. Configure `srcs/.env` with your domain name and user details
 4. Add your domain to `/etc/hosts`: `127.0.0.1 nbilyj.42.fr`
 5. Run `make`

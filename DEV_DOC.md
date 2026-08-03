@@ -22,13 +22,11 @@ Create the `secrets/` directory and populate it:
 
 ```bash
 mkdir -p secrets
-
 echo "your_db_password" > secrets/db_password.txt
 echo "your_db_root_password" > secrets/db_root_password.txt
-cat > secrets/credentials.txt <<EOF
-WP_ADMIN_PASSWORD=your_admin_password
-WP_USER_PASSWORD=your_user_password
-EOF
+echo "your_wp_admin_password" > secrets/wp_admin_password.txt
+echo "your_wp_user_password" > secrets/wp_user_password.txt
+echo "your_ftp_password" > secrets/ftp_password.txt
 ```
 
 ### 3. Configure environment

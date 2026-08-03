@@ -58,9 +58,11 @@ Passwords are stored in the `secrets/` directory at the project root:
 
 | File | Content |
 |------|---------|
-| `secrets/credentials.txt` | WordPress admin and user passwords |
 | `secrets/db_password.txt` | MariaDB user password |
 | `secrets/db_root_password.txt` | MariaDB root password |
+| `secrets/wp_admin_password.txt` | WordPress admin password |
+| `secrets/wp_user_password.txt` | WordPress user password |
+| `secrets/ftp_password.txt` | FTP user password |
 
 These files are not tracked by git. Keep them safe and do not share them.
 

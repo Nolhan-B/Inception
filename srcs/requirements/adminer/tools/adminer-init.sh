@@ -1,2 +1,2 @@
 #!/bin/bash
-exec php -S 0.0.0.0:7000 -t /var/www/html
+exec php -S 0.0.0.0:7000 -t /var/www/adminer

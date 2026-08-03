@@ -17,7 +17,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             checks = [
                 check_service("MariaDB", "mariadb-admin ping -h mariadb --silent 2>/dev/null"),
                 check_service("Redis", "redis-cli -h redis ping 2>/dev/null | grep -q PONG"),
-                check_service("WordPress", "curl -sf http://wordpress:9000 -o /dev/null 2>/dev/null || curl -sf --resolve nbilyj.42.fr:443:nginx https://nbilyj.42.fr -k -o /dev/null 2>/dev/null"),
+                check_service("WordPress", "curl -sk https://nginx:443 -o /dev/null 2>/dev/null && curl -sk https://nginx:443 2>/dev/null | grep -q wordpress"),
                 check_service("NGINX", "curl -sk https://nginx:443 -o /dev/null 2>/dev/null"),
             ]
             self.send_response(200)

@@ -1,5 +1,7 @@
 *This project has been created as part of the 42 curriculum by nbilyj.*
 
+# Inception
+
 ## Description
 
 Inception is a system administration project that sets up a small infrastructure composed of different services running inside Docker containers, orchestrated with Docker Compose. The stack includes:

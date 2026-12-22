@@ -1,0 +1,39 @@
+{
+  "section": "42",
+  "title": "Inception",
+  "featured": true,
+  "period": "2026-07/2026-08",
+  "stack": [
+    "Docker",
+    "Docker Compose",
+    "NGINX",
+    "MariaDB",
+    "WordPress",
+    "Debian"
+  ],
+  "tags": [
+    "devops"
+  ],
+  "fr": {
+    "context": "42",
+    "tagline": "Une infrastructure complète, conteneur par conteneur, sans image toute faite.",
+    "description": "Mise en place d'une infrastructure NGINX + WordPress (php-fpm) + MariaDB, chaque service dans son conteneur construit à partir d'un Dockerfile maison sur Debian, orchestrée avec Docker Compose.",
+    "highlights": [
+      "NGINX seul point d'entrée, en TLS 1.2 / 1.3",
+      "Secrets Docker pour les mots de passe",
+      "Réseau bridge isolé, volumes nommés",
+      "Documentation utilisateur et développeur"
+    ]
+  },
+  "en": {
+    "context": "42",
+    "tagline": "A complete infrastructure, container by container, with no prebuilt images.",
+    "description": "An NGINX + WordPress (php-fpm) + MariaDB infrastructure, each service in its own container built from a custom Dockerfile on Debian, orchestrated with Docker Compose.",
+    "highlights": [
+      "NGINX as the only entry point, over TLS 1.2 / 1.3",
+      "Docker secrets for passwords",
+      "Isolated bridge network, named volumes",
+      "User and developer documentation"
+    ]
+  }
+}
